@@ -26,7 +26,7 @@ ALDOR_SBRK_OPTION
     *yes)
          STRICTCFLAGS="${cfgSTRICTCFLAGS} ${CFLAGS}";;
     *no)
-         STRICTCFLAGS=;;
+         STRICTCFLAGS="${CFLAGS}";;
     *);;
   esac
 AC_SUBST(STRICTCFLAGS)
