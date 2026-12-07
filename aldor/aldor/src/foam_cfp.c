@@ -14,6 +14,10 @@
 #define _ALL_SOURCE
 #endif
 
+#if defined(__linux__) && !defined(_GNU_SOURCE)
+#define _GNU_SOURCE	/* feenableexcept, fegetexcept, fesetexcept */
+#endif
+
 #include "axlgen.h"
 #include "cport.h"
 #include "foam_c.h"
@@ -377,6 +381,122 @@ fiIeeeSetExceptionStatus(FiWord s)
  *  2006/Dec/20 -- &&!defined(__ia64__) added by BDS to prevent this case from
  *                 being processed on ia64 architectures
  */
+#elif defined(__GNUC__) && defined(__linux__) && !defined(__i386__) && !defined(__x86_64__)
+/* Linux on other processors (aarch64, ppc64le, s390x, ...): the x87 code
+ * below does not assemble there, so use the C99 floating-point environment.
+ * Trapping may be unsupported by the hardware; feenableexcept then fails
+ * and the enabled set does not change. */
+#include <fenv.h>
+
+FiWord
+fiDoubleHexPrintToString(FiWord f)
+{
+	unsigned int w[2];
+
+	memcpy(w, (void *) f, sizeof(w));
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+	sprintf(double_hex_print_string,"%.8x %.8x",w[0],w[1]);
+#else
+	sprintf(double_hex_print_string,"%.8x %.8x",w[1],w[0]);
+#endif
+	return (FiWord)double_hex_print_string;
+}
+
+local int
+fiFenvExcepts(FiWord s)
+{
+	int e = 0;
+	if (s & 16) e |= FE_INVALID;
+	if (s & 8)  e |= FE_OVERFLOW;
+	if (s & 4)  e |= FE_UNDERFLOW;
+	if (s & 2)  e |= FE_DIVBYZERO;
+	if (s & 1)  e |= FE_INEXACT;
+	return e;
+}
+
+local FiWord
+fiFenvBits(int e)
+{
+	FiWord s = 0;
+	if (e & FE_INVALID)   s |= 16;
+	if (e & FE_OVERFLOW)  s |= 8;
+	if (e & FE_UNDERFLOW) s |= 4;
+	if (e & FE_DIVBYZERO) s |= 2;
+	if (e & FE_INEXACT)   s |= 1;
+	return s;
+}
+
+local FiWord
+fiFenvRound(int r)
+{
+	switch (r) {
+	case FE_UPWARD:		return fiRoundUp();
+	case FE_DOWNWARD:	return fiRoundDown();
+	case FE_TOWARDZERO:	return fiRoundZero();
+	default:		return fiRoundNearest();
+	}
+}
+
+void
+fiInitialiseFpu()
+{
+}
+
+FiWord
+fiIeeeGetRoundingMode(void)
+{
+	return fiFenvRound(fegetround());
+}
+
+FiWord
+fiIeeeSetRoundingMode(FiWord round)
+{
+	FiWord previous = fiFenvRound(fegetround());
+
+	switch (round) {
+	case fiRoundNearest():	fesetround(FE_TONEAREST);	break;
+	case fiRoundUp():	fesetround(FE_UPWARD);		break;
+	case fiRoundDown():	fesetround(FE_DOWNWARD);	break;
+	case fiRoundZero():	fesetround(FE_TOWARDZERO);	break;
+	}
+	return previous;
+}
+
+FiWord
+fiIeeeGetEnabledExceptions()
+{
+	return fiFenvBits(fegetexcept());
+}
+
+FiWord
+fiIeeeSetEnabledExceptions(FiWord s)
+{
+	FiWord result = fiFenvBits(fegetexcept());
+	int set = fiFenvExcepts(s);
+
+	feclearexcept(FE_ALL_EXCEPT);
+	fedisableexcept(FE_ALL_EXCEPT & ~set);
+	if (set) feenableexcept(set);
+	return result;
+}
+
+FiWord
+fiIeeeGetExceptionStatus()
+{
+	return fiFenvBits(fetestexcept(FE_ALL_EXCEPT));
+}
+
+FiWord
+fiIeeeSetExceptionStatus(FiWord s)
+{
+	FiWord result = fiFenvBits(fetestexcept(FE_ALL_EXCEPT));
+	int set = fiFenvExcepts(s);
+
+	feclearexcept(FE_ALL_EXCEPT & ~set);
+	if (set) fesetexcept(set);
+	return result;
+}
+
 #elif defined (__GNUC__) && defined(__linux__) && !defined(__alpha__) && !defined(__ia64__) /* && defined(__i386) */
 /* i386 LINUX GNU [or 486/586/686 if we comment out                         ^^^^^^^^ (mnd)] */
 /* Added !defined(__alpha__) SMW. */
