@@ -13715,7 +13715,7 @@ fi
     *yes)
          STRICTCFLAGS="${cfgSTRICTCFLAGS} ${CFLAGS}";;
     *no)
-         STRICTCFLAGS=;;
+         STRICTCFLAGS="${CFLAGS}";;
     *);;
   esac
 
