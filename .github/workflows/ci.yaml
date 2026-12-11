@@ -4,13 +4,13 @@ on: [pull_request]
 
 jobs:
   build-linux:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
     - uses: actions/checkout@v2
     - name: install dependencies
-      run: sudo apt-get install libgmp-dev debhelper fakeroot devscripts
+      run: sudo apt-get install build-essential libgmp-dev debhelper fakeroot devscripts
 
     - name: Capture version
       run: |
@@ -38,6 +38,29 @@ jobs:
         path: |
            aldor-linux-x86_64-${{ github.sha }}.tar.gz
            aldor_${pkg_version}_amd64.deb
+
+  build-linux-arm:
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 30
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: install dependencies
+      run: sudo apt-get install build-essential libgmp-dev debhelper fakeroot devscripts
+
+    - name: Capture version
+      run: |
+         export EMAIL=build-agent@aldorlang.example.com
+         cfg_version=$(grep AC_INIT ./aldor/configure.ac | awk -F, '{print $2}' | tr -d '[]')
+         version="${cfg_version}+$(date +%Y%m%d)"
+         dch --newversion $version 'Build'
+         dch -r Relase
+         echo "pkg_version=${version}" >> "$GITHUB_ENV"
+         echo "Building version ${version}"
+
+    - name: build
+      run: dpkg-buildpackage -b -us -uc
+
 
   build-linux-latest:
     strategy:
