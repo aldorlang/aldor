@@ -3109,6 +3109,7 @@ sefoSubst0(AbSub sigma, Sefo sefo)
 	else {
 		Length	i;
 		final = abNewEmpty(abTag(sefo), abArgc(sefo));
+		abFlags(final) = abFlags(sefo);
 		for (i = 0; i < abArgc(sefo); i++)
 			abArgv(final)[i] = sefoSubst0(sigma, abArgv(sefo)[i]);
 

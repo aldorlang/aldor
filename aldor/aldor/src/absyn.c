@@ -91,6 +91,7 @@ abNewEmpty(AbSynTag abtag, Length argc)
 
 	ab->abGen.hdr.pos	= spstackEmpty;
 	ab->abGen.hdr.state	= AB_State_AbSyn;
+	ab->abGen.hdr.flags	= AB_Flag_OldIter;
 
 	ab->abGen.hdr.use	= AB_Use_LIMIT;
 
@@ -305,6 +306,7 @@ abCopy(AbSyn ab)
 		return ab;
 
 	abnew = abNewEmpty(abTag(ab), abArgc(ab));
+	abFlags(abnew) = abFlags(ab);
 
 	if (abIsSymTag(abTag(ab)))
 		abLeafSym(abnew) = abLeafSym(ab);
