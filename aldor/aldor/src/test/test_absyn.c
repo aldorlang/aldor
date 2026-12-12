@@ -9,6 +9,7 @@ local void testAbSynFormatList();
 local void testAbParse();
 local void testExquo();
 local void testAbContains();
+local void testAbFlags();
 local void testAbSynFormatOne(String name, String expect, AbSyn absyn);
 
 void
@@ -20,6 +21,7 @@ absynTest()
 	TEST(testAbParse);
 	TEST(testExquo);
 	TEST(testAbContains);
+	TEST(testAbFlags);
 	fini();
 }
 
@@ -108,4 +110,24 @@ testAbContains()
 	ab2 = abqParse("A has B");
 	testTrue("1", abContains(ab2, id("A")));
 
+}
+
+local void
+testAbFlags()
+{
+	AbSyn ab, copy;
+	int i;
+
+	ab = abNewXGenerate(sposNone, id("n"), id("e"));
+	testIntEqual("new", AB_Flag_NewIter, abFlags(ab));
+
+	copy = abCopy(ab);
+	testIntEqual("copy", AB_Flag_NewIter, abFlags(copy));
+
+	/* A node built on store memory that held a NewIter node is OldIter. */
+	for (i = 0; i < 10; i++) {
+		abFreeNode(abNewXGenerate(sposNone, id("n"), id("e")));
+		ab = abNewEmpty(AB_Generate, 2);
+		testIntEqual("empty", AB_Flag_OldIter, abFlags(ab));
+	}
 }
