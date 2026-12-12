@@ -474,9 +474,13 @@ hashCombinePair(int i1, int i2)
 
 	if (sizeof(long) >= 8) {
 		IF_LongOver32Bits(
-			long zz = (zzh << 32) + zzl;
-			long h1 = i1 & ((1L<<32)-1);
-			long h2 = i2 & ((1L<<32)-1);
+			/* Unsigned, so that the products wrap instead of
+			 * overflowing: bits 32..61 of the wrapped product
+			 * equal those of the exact one, which FriCAS's
+			 * hashCombine computes with bignums. */
+			unsigned long zz = ((unsigned long) zzh << 32) + zzl;
+			unsigned long h1 = (unsigned long) i1 & 0xFFFFFFFFUL;
+			unsigned long h2 = (unsigned long) i2 & 0xFFFFFFFFUL;
 
 			int tmp = (int)(((z1*h1 + z2*h2) * zz) >> 32);
 			return tmp & 0x3FFFFFFF;
