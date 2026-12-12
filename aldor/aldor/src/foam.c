@@ -1989,7 +1989,7 @@ foamFrBuffer(Buffer buf)
 			break;
 		case 'b':
 			n = bufGetByte(buf);
-			foamArgv(foam)[si].data = (char)n;
+			foamArgv(foam)[si].data = (signed char)n;
 			break;
 		case 'h':
 			n = bufGetHInt(buf);
