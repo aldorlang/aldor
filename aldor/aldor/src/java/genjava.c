@@ -3105,14 +3105,31 @@ gj0Bool(Foam foam)
 /*
  * :: Char Literals
  */
+local Bool gj0IsJavaChar(AInt c);
 
 
 local JavaCode
 gj0Char(Foam foam)
 {
-	char buf[2] = "";
-	buf[0] = foam->foamChar.CharData;
-	return jcLiteralChar(buf);
+	AInt c = foam->foamChar.CharData;
+	JavaCode code;
+
+	if (gj0IsJavaChar(c)) {
+		char buf[2] = "";
+		buf[0] = c;
+		code = jcLiteralChar(buf);
+	}
+	else {
+		return jcCast(gj0TypeFrFmt(FOAM_Char, int0), jcLiteralInteger(c));
+	}
+
+	return code;
+}
+
+local Bool
+gj0IsJavaChar(AInt c)
+{
+	return c >= 0 && c < 128;
 }
 
 local JavaCode
