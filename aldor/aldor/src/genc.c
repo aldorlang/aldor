@@ -1023,7 +1023,7 @@ gc0GetterDecl(String name)
 local CCode
 gc0ArgcDecl(void)
 {
-	return ccoDecl(ccoType(ccoExtern(), ccoTypeIdOf("int")),
+	return ccoDecl(ccoType(ccoExtern(), ccoTypeIdOf(gcFiWord)),
 		       ccoIdOf("mainArgc"));
 }
 
