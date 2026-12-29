@@ -198,7 +198,6 @@
 #    define CC_broken_toupper
 #    define CC_noncc_sprintf
 #    define CC_stdlib_no_exits
-#    define CC_little_endian
 #    define CC_getcwd_has_proto
 #    if defined(HW_IA64)
 #       define CC_second_largest_is_int
@@ -211,8 +210,10 @@
 #    define CC_broken_toupper
 #    define CC_noncc_sprintf
 #    define CC_stdlib_no_exits
-#    define CC_little_endian
 #    define CC_getcwd_has_proto
+#  endif
+#  if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+#    define CC_little_endian
 #  endif
 #endif
 
