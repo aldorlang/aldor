@@ -6721,7 +6721,7 @@ local void
 gen0FindDefsSyme(Stab stab, Syme syme, GFindDefMask mask)
 {
 	Stab tstab;
-	Buffer buf;
+	Buffer buf = NULL;
 	String suffix = "";
 
 	if (!syme) return;

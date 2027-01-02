@@ -28,7 +28,7 @@ symClear(void)
 Symbol
 symGen(void)
 {
-    static char gs[20];
+    static char gs[32];
     sprintf(gs, "GenSym #%ld",++genSymCount);
     return symIntern(gs);
 }

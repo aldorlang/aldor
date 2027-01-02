@@ -741,8 +741,8 @@ bloopWhere(void)
 		sprintf(msg, "(where \"%s\" %d %d %d %d)\n",
 			fileName, (int) lmin, (int) cmin, (int) lmax, (int) cmax);
 	else
-		sprintf(msg, "(where \"%s\" %d %d %d %d)\n",
-			fileName, -1, -1, -1, -1);
+		sprintf(msg, "(where \"(null)\" %d %d %d %d)\n",
+			-1, -1, -1, -1);
 	if (bloopInterface) {
 		fprintf(fout, "%s", msg);
 		fflush(fout);
@@ -836,7 +836,7 @@ bloopSeman(void)
 		sprintf(str, "Documentation: ++%s\n",
 			docString(abComment(bloopAbCurr)));
 		if (bloopInterface)
-			strncat(msg, str, strlen(str));
+			strcat(msg, str);
 		else
 			bloopSendString("msg", str);
 	}
@@ -844,7 +844,7 @@ bloopSeman(void)
 		sprintf(str, "Symbol meaning: %s\n",
 			symePretty(abSyme(bloopAbCurr)));
 		if (bloopInterface)
-			strncat(msg, str, strlen(str));
+			strcat(msg, str);
 		else
 			bloopSendString("msg", str);
 	}
@@ -852,7 +852,7 @@ bloopSeman(void)
 		sprintf(str, "Type form: %s\n",
 			tfPretty(abTForm(bloopAbCurr)));
 		if (bloopInterface)
-			strncat(msg, str, strlen(str));
+			strcat(msg, str);
 		else
 			bloopSendString("msg", str);
 	}
@@ -860,7 +860,7 @@ bloopSeman(void)
 		sprintf(str, "Implicit operator: %s\n",
 			abPretty(abImplicit(bloopAbCurr)));
 		if (bloopInterface)
-			strncat(msg, str, strlen(str));
+			strcat(msg, str);
 		else
 			bloopSendString("msg", str);
 	}
@@ -868,7 +868,7 @@ bloopSeman(void)
 		sprintf(msg, "Embedding map: %ld\n",
 			abTContext(bloopAbCurr));
 		if (bloopInterface)
-			strncat(msg, str, strlen(str));
+			strcat(msg, str);
 		else
 			bloopSendString("msg", str);
 	}
@@ -934,7 +934,7 @@ bloopMeans(void)
 			else {
 				sprintf(str, "%d: %s\n", i,
 					symePretty(car(ml)));
-				strncat(msg, str, strlen(str));
+				strcat(msg, str);
 			}
 		}
 		bloopSendString("msg", msg);
