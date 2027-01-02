@@ -1657,6 +1657,7 @@ fiSFloToWord(FiSFlo sf)
 		FiSFlo f;
 	} temp;
 
+	temp.w = 0;	/* FiSFlo can be smaller than FiWord */
 	temp.f = sf;
 	return temp.w;
 

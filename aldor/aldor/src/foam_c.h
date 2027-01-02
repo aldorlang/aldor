@@ -476,8 +476,10 @@ extern FiPtr	fiListCons	(FiWord, FiPtr);
 #define fiSFLO_R_TIMES_PLUS(r,t,a,b,c,d)((r) = (t) fiSFloRTimesPlus(a,b,c,d))
 #define fiSFLO_R_DIVIDE(r,t,a,b,d)	((r) = (t) fiSFloRDivide(a,b,d))
 
-#define fiWORD_FR_SFLO(r,a)		{ FiSFlo fi_tmp = (a); (r) = *(FiWord *)(&fi_tmp); }
-#define fiSFLO_FR_WORD(r,a)		{ FiWord fi_tmp = (a); (r) = *(FiSFlo *)(&fi_tmp);}
+/* A FiSFlo can be smaller than a FiWord: the rest of the word is 0. */
+union fiSFloWord { FiWord w; FiSFlo f; };
+#define fiWORD_FR_SFLO(r,a)		{ union fiSFloWord fi_tmp; fi_tmp.w = 0; fi_tmp.f = (a); (r) = fi_tmp.w; }
+#define fiSFLO_FR_WORD(r,a)		{ union fiSFloWord fi_tmp; fi_tmp.w = (a); (r) = fi_tmp.f; }
 
 #define fiDFLO_MIN(r,t)			((r) = (t) fiDFloMin())
 #define fiDFLO_MAX(r,t)			((r) = (t) fiDFloMax())
