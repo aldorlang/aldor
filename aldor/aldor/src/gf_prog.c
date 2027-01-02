@@ -277,7 +277,7 @@ Foam
 gen0ProgInitEmpty(String name, AbSyn absyn)
 {
 	Foam	foam, decl;
-	int 	idx;
+	int 	idx = 0;
 
 	if (genfEnvDebug) {
 		idx = gen0NumProgs;
